@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📈 투자 AI 본부</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#060e18;margin:0;}
+#wrap{font-family:'Nunito',sans-serif;max-width:960px;margin:0 auto;background:#060e18;overflow:hidden;}
+
+#topbar{
+  background:linear-gradient(90deg,#04151f,#062035);
+  color:#d0f0ff;font-size:15px;font-weight:800;
+  padding:12px 20px;display:flex;justify-content:space-between;align-items:center;
+  border-bottom:2px solid #0a3a55;
+}
+.topbar-left{display:flex;align-items:center;gap:10px;}
+.topbar-icon{font-size:20px;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.15);}}</p>
+.clock{font-size:13px;font-weight:700;color:#40e0d0;background:rgba(64,224,208,0.15);padding:4px 14px;border-radius:20px;border:1px solid rgba(64,224,208,0.3);}
+
+canvas#oc{display:block;width:100%;image-rendering:pixelated;}
+
+#ticker{background:#030c14;padding:6px 16px;display:flex;gap:20px;overflow:hidden;border-bottom:1px solid #0a2535;flex-wrap:nowrap;}
+.tick{display:flex;gap:5px;align-items:center;font-size:11px;white-space:nowrap;}
+.tick-name{color:#6090a0;font-weight:700;}
+.tick-val{color:#d0f0ff;font-weight:800;}
+.tick-up{color:#40e0a0;}
+.tick-dn{color:#ff6060;}
+
+#bottom{background:#040d16;padding:12px 16px;display:flex;gap:12px;border-top:2px solid #0a2535;}
+#logbox{flex:1;min-width:0;}
+#logtitle{color:#40e0d0;font-size:13px;font-weight:800;margin-bottom:6px;}
+.logline{font-size:12px;line-height:2;font-family:'Nunito',sans-serif;}
+.log-ok{color:#60d080;}.log-sys{color:#40e0d0;}.log-warn{color:#ffaa40;}.log-alert{color:#ff6060;}
+
+#agentlist{min-width:190px;}
+#alisttitle{color:#40e0d0;font-size:13px;font-weight:800;margin-bottom:6px;}
+.arow{display:flex;align-items:center;gap:6px;padding:3px 0;cursor:pointer;}
+.arow:hover .atask{color:#d0f0ff;}
+.adot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.adot.g{background:#40d080;}.adot.o{background:#ff9800;animation:blink 1.2s infinite;}.adot.gr{background:#445566;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+.aname{font-size:12px;font-weight:800;color:#d0f0ff;min-width:36px;}
+.atask{font-size:11px;color:#7090a0;flex:1;}
+.astatus{font-size:11px;color:#40d080;}.astatus.s{color:#ff9800;}
+
+#btnrow{background:#030c14;padding:10px 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;border-top:1px solid #0a2535;}
+#btnrow2{background:#030c14;padding:0 16px 10px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.btn{
+  background:rgba(64,224,208,0.06);
+  border:1.5px solid rgba(64,224,208,0.2);
+  color:#b0d8e8;padding:10px 6px;border-radius:10px;
+  font-size:12px;font-weight:700;font-family:'Nunito',sans-serif;
+  cursor:pointer;text-decoration:none;
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  transition:all .2s;text-align:center;
+}
+.btn:hover{background:rgba(64,224,208,0.16);transform:translateY(-1px);color:#d0f8f0;border-color:rgba(64,224,208,0.5);}
+.btn.hi{background:rgba(64,224,208,0.14);border-color:#40e0d0;color:#40e0d0;}
+.btn.red{background:rgba(255,80,60,0.12);border-color:rgba(255,80,60,0.4);color:#ff9080;}
+.btn.gold{background:rgba(255,200,60,0.12);border-color:rgba(255,200,60,0.4);color:#ffd060;}
+
+#notif{position:fixed;top:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
+.notif-toast{
+  border-radius:12px;padding:10px 16px;font-size:13px;font-weight:700;
+  font-family:'Nunito',sans-serif;
+  animation:slideIn .4s ease,fadeOut .5s 3.5s forwards;
+  min-width:230px;
+}
+@keyframes slideIn{from{transform:translateX(60px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+@keyframes fadeOut{to{opacity:0;transform:translateY(-8px);}}
+
+#chatbox{background:#030c14;border-top:2px solid #0a2535;padding:12px 16px;}
+#chat-title{color:#40e0d0;font-size:13px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.agent-select-row{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;}
+.agent-chip{
+  font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;cursor:pointer;
+  border:1px solid rgba(64,224,208,0.2);background:rgba(64,224,208,0.06);color:#7090a0;
+  transition:all .15s;
+}
+.agent-chip:hover{background:rgba(64,224,208,0.15);color:#d0f0ff;}
+.agent-chip.active{background:rgba(64,224,208,0.2);border-color:#40e0d0;color:#40e0d0;}
+#chat-msgs{
+  background:#020a12;border:1px solid #0a2535;border-radius:10px;
+  padding:10px;min-height:80px;max-height:180px;overflow-y:auto;
+  margin-bottom:10px;font-size:13px;line-height:1.8;
+}
+.chat-msg-user{color:#ffd060;margin:4px 0;}.chat-msg-user::before{content:'나: ';}
+.chat-msg-bot{color:#40e0d0;margin:4px 0;}.chat-msg-bot::before{content:'🤖 ';}
+.chat-msg-sys{color:#446677;font-size:11px;margin:4px 0;}
+#chat-input-row{display:flex;gap:8px;}
+#chat-input{
+  flex:1;background:#071520;border:1.5px solid #0a3550;color:#d0f0ff;
+  padding:9px 14px;border-radius:10px;font-size:13px;font-family:'Nunito',sans-serif;outline:none;
+}
+#chat-input:focus{border-color:#40e0d0;}
+#chat-input::placeholder{color:#305570;}
+#chat-send{
+  background:#40e0d0;color:#020a12;border:none;
+  padding:9px 18px;border-radius:10px;font-size:13px;font-weight:800;
+  cursor:pointer;font-family:'Nunito',sans-serif;
+}
+#chat-send:hover{background:#60f0e0;}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="topbar">
+    <div class="topbar-left">
+      <span class="topbar-icon">📈</span>
+      <span>투자 AI 본부</span>
+    </div>
+    <span class="clock" id="clk">00:00:00 KST</span>
+  </div>
+
+  <!-- Live ticker -->
+  <div id="ticker">
+    <div class="tick"><span class="tick-name">BTC</span><span class="tick-val" id="t-btc">$93,420</span><span class="tick-up" id="tc-btc">+2.3%</span></div>
+    <div class="tick"><span class="tick-name">ETH</span><span class="tick-val" id="t-eth">$3,180</span><span class="tick-up" id="tc-eth">+1.7%</span></div>
+    <div class="tick"><span class="tick-name">S&amp;P500</span><span class="tick-val" id="t-sp">5,612</span><span class="tick-dn" id="tc-sp">-0.4%</span></div>
+    <div class="tick"><span class="tick-name">나스닥</span><span class="tick-val" id="t-nq">19,847</span><span class="tick-dn" id="tc-nq">-0.6%</span></div>
+    <div class="tick"><span class="tick-name">달러/원</span><span class="tick-val" id="t-krw">1,342</span><span class="tick-up" id="tc-krw">+0.2%</span></div>
+    <div class="tick"><span class="tick-name">금</span><span class="tick-val" id="t-gold">$3,289</span><span class="tick-up" id="tc-gold">+0.8%</span></div>
+    <div class="tick"><span class="tick-name">공포/탐욕</span><span class="tick-val" id="t-fg">72</span><span class="tick-up">탐욕</span></div>
+  </div>
+
+  <canvas id="oc" width="960" height="540"></canvas>
+
+  <div id="bottom">
+    <div id="logbox">
+      <div id="logtitle">›_ 실시간 로그</div>
+      <div id="loglines"></div>
+    </div>
+    <div id="agentlist">
+      <div id="alisttitle">에이전트 현황</div>
+      <div id="alist"></div>
+    </div>
+  </div>
+
+  <!-- Report buttons row 1 -->
+  <div id="btnrow">
+    <a href="report_news.html" class="btn hi">📡 글로벌 뉴스</a>
+    <a href="report_technical.html" class="btn">📊 기술적 분석</a>
+    <a href="report_portfolio.html" class="btn">💼 포트폴리오</a>
+    <a href="report_risk.html" class="btn red">⚠️ 리스크</a>
+  </div>
+  <!-- Report buttons row 2 -->
+  <div id="btnrow2">
+    <a href="report_macro.html" class="btn">🏦 거시경제</a>
+    <a href="report_regulation.html" class="btn">⚖️ 규제·정책</a>
+    <a href="report_sentiment.html" class="btn">💬 시장심리</a>
+    <a href="report_summary.html" class="btn gold">📋 종합 보고서</a>
+  </div>
+
+  <!-- Chat box -->
+  <div id="chatbox">
+    <div id="chat-title">💬 AI 에이전트에게 질문하기</div>
+    <div class="agent-select-row" id="agent-chips"></div>
+    <div id="chat-msgs">
+      <div class="chat-msg-sys">안녕하세요! 주식·암호화폐 관련 질문을 입력해주세요.</div>
+    </div>
+    <div id="chat-input-row">
+      <input id="chat-input" type="text" placeholder="예: 오늘 비트코인에 영향을 주는 뉴스는?" onkeydown="if(event.key==='Enter')sendChat()"/>
+      <button id="chat-send" onclick="sendChat()">전송</button>
+    </div>
+  </div>
+</div>
+<div id="notif"></div>
+
+<script>
+// ─── AUDIO ───────────────────────────────────────────
+const AC = new (window.AudioContext||window.webkitAudioContext)();
+document.addEventListener('click', ()=>AC.resume(), {once:true});
+
+function playDone(){
+  const t=AC.currentTime;
+  [523,659,784,1047].forEach((f,i)=>{
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.connect(g);g.connect(AC.destination);
+    o.frequency.value=f;o.type='sine';
+    g.gain.setValueAtTime(0,t+i*0.12);
+    g.gain.linearRampToValueAtTime(0.18,t+i*0.12+0.05);
+    g.gain.linearRampToValueAtTime(0,t+i*0.12+0.22);
+    o.start(t+i*0.12);o.stop(t+i*0.12+0.25);
+  });
+}
+function playAlert(){
+  const t=AC.currentTime;
+  [440,554,659].forEach((f,i)=>{
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.connect(g);g.connect(AC.destination);
+    o.frequency.value=f;o.type='triangle';
+    g.gain.setValueAtTime(0,t+i*0.09);
+    g.gain.linearRampToValueAtTime(0.14,t+i*0.09+0.04);
+    g.gain.linearRampToValueAtTime(0,t+i*0.09+0.18);
+    o.start(t+i*0.09);o.stop(t+i*0.09+0.2);
+  });
+}
+function playWarn(){
+  const t=AC.currentTime;
+  [880,1100].forEach((f,i)=>{
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.connect(g);g.connect(AC.destination);
+    o.frequency.value=f;o.type='sawtooth';
+    g.gain.setValueAtTime(0,t+i*0.1);
+    g.gain.linearRampToValueAtTime(0.1,t+i*0.1+0.04);
+    g.gain.linearRampToValueAtTime(0,t+i*0.1+0.18);
+    o.start(t+i*0.1);o.stop(t+i*0.1+0.2);
+  });
+}
+
+// ─── TOAST NOTIFICATIONS ─────────────────────────────
+function showToast(msg, type){
+  const el=document.createElement('div');
+  el.className='notif-toast';
+  const colors={
+    done:  {border:'#40d080',bg:'#061a0e',color:'#a0ffb0'},
+    warn:  {border:'#ffaa40',bg:'#1a0e00',color:'#ffd080'},
+    alert: {border:'#ff4060',bg:'#1a0008',color:'#ff9090'},
+  }[type]||{border:'#40e0d0',bg:'#04151f',color:'#a0e8f0'};
+  el.style.cssText=`border:1.5px solid ${colors.border};background:${colors.bg};color:${colors.color};`;
+  el.textContent=msg;
+  document.getElementById('notif').appendChild(el);
+  if(type==='done') playDone();
+  else if(type==='alert') playAlert();
+  else playWarn();
+  setTimeout(()=>el.remove(), 4200);
+}
+
+// ─── CLOCK ───────────────────────────────────────────
+function updateClock(){
+  const ks=new Date(Date.now()+9*3600000);
+  document.getElementById('clk').textContent=ks.toISOString().slice(11,19)+' KST';
+}
+setInterval(updateClock,1000); updateClock();
+
+// ─── TICKER SHIMMER ──────────────────────────────────
+(function shimmer(){
+  const changes=[
+    ['t-btc','tc-btc',93420,0.023,'$',''],
+    ['t-eth','tc-eth',3180,0.017,'$',''],
+    ['t-sp','tc-sp',5612,-0.004,'',''],
+    ['t-nq','tc-nq',19847,-0.006,'',''],
+    ['t-krw','tc-krw',1342,0.002,'',''],
+    ['t-gold','tc-gold',3289,0.008,'$',''],
+  ];
+  setInterval(()=>{
+    changes.forEach(([vid,cid,base,chg])=>{
+      const noise=(Math.random()-0.5)*0.002;
+      const pct=chg+noise;
+      const val=base*(1+pct);
+      const el=document.getElementById(vid);
+      const cel=document.getElementById(cid);
+      if(!el||!cel)return;
+      const prefix=vid==='t-btc'||vid==='t-gold'||vid==='t-eth'?'$':'';
+      el.textContent=prefix+(val>1000?val.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,','):val.toFixed(2));
+      const sign=pct>=0?'+':'';
+      cel.textContent=sign+(pct*100).toFixed(2)+'%';
+      cel.className=pct>=0?'tick-up':'tick-dn';
+    });
+  }, 4000);
+})();
+
+// ─── AGENTS ──────────────────────────────────────────
+const AGENTS=[
+  {name:'뉴스봇',  task:'글로벌 뉴스 수집',   state:'working', shirt:'#20c0d0',hair:'#1a2a3a',skin:'#f0c8a0',female:true},
+  {name:'차트봇',  task:'기술적 분석',         state:'working', shirt:'#60d080',hair:'#2a3a1a',skin:'#d4956a',female:false},
+  {name:'포트봇',  task:'포트폴리오 관리',     state:'done',    shirt:'#4080f0',hair:'#1a1a2a',skin:'#f5c8a0',female:true},
+  {name:'리스크봇',task:'리스크 평가',         state:'working', shirt:'#ff6040',hair:'#1a0a00',skin:'#e8b080',female:false},
+  {name:'매크로봇',task:'거시경제 분석',       state:'done',    shirt:'#c060d0',hair:'#2a1a3a',skin:'#f0d0a8',female:true},
+  {name:'규제봇',  task:'규제·정책 모니터링', state:'idle',    shirt:'#f0a020',hair:'#3a2a0a',skin:'#e0a070',female:false},
+  {name:'심리봇',  task:'시장 심리 분석',      state:'working', shirt:'#e060a0',hair:'#2d1b0e',skin:'#d8906a',female:true},
+  {name:'리포트봇',task:'종합 보고서 생성',    state:'done',    shirt:'#60c060',hair:'#1a0a00',skin:'#f8dbb0',female:false},
+];
+
+const DESK_POS=[
+  {x:18,y:75},{x:145,y:75},{x:272,y:75},{x:399,y:75},
+  {x:18,y:225},{x:145,y:225},{x:272,y:225},{x:399,y:225},
+];
+
+// ─── LOG & AGENT LIST ─────────────────────────────────
+const INIT_LOGS=[
+  {t:'[뉴스봇] SEC FOMC 의사록 수집 완료',c:'log-ok'},
+  {t:'[차트봇] BTC 기술적 분석 완료',c:'log-ok'},
+  {t:'[리스크봇] VIX 급등 감지 — 리스크 높음',c:'log-alert'},
+  {t:'[심리봇] 공포/탐욕 지수: 72 (탐욕)',c:'log-warn'},
+  {t:'[시스템] 다음 실행: 내일 06:00 KST',c:'log-sys'},
+];
+INIT_LOGS.forEach(l=>{
+  const d=document.createElement('div');
+  d.className='logline '+l.c;d.textContent=l.t;
+  document.getElementById('loglines').appendChild(d);
+});
+
+AGENTS.forEach((a,i)=>{
+  const r=document.createElement('div');r.className='arow';
+  const dc=a.state==='done'?'g':a.state==='working'?'o':'gr';
+  const sl=a.state==='done'?'✓':a.state==='working'?'↻':'▶';
+  r.innerHTML=`<div class="adot ${dc}"></div><span class="aname">${a.name}</span><span class="atask">${a.task}</span><span class="astatus ${a.state==='working'?'s':''}">${sl}</span>`;
+  document.getElementById('alist').appendChild(r);
+});
+
+// ─── AGENT CHIPS FOR CHAT ─────────────────────────────
+const chipNames=['전체','뉴스봇','차트봇','포트봇','리스크봇','매크로봇','규제봇','심리봇','리포트봇'];
+let activeChip='전체';
+chipNames.forEach(n=>{
+  const c=document.createElement('div');
+  c.className='agent-chip'+(n==='전체'?' active':'');
+  c.textContent=n;
+  c.onclick=()=>{
+    activeChip=n;
+    document.querySelectorAll('.agent-chip').forEach(x=>x.classList.remove('active'));
+    c.classList.add('active');
+  };
+  document.getElementById('agent-chips').appendChild(c);
+});
+
+// ─── CANVAS SETUP ─────────────────────────────────────
+const W=960,H=540;
+const cv=document.getElementById('oc');
+const cx=cv.getContext('2d');
+const DW=110,DH=62;
+
+function rr(x,y,w,h,r,fill,stroke,lw){
+  cx.beginPath();cx.roundRect(x,y,w,h,r);
+  if(fill){cx.fillStyle=fill;cx.fill();}
+  if(stroke){cx.strokeStyle=stroke;cx.lineWidth=lw||1;cx.stroke();}
+}
+
+// ─── SCENE ELEMENTS ───────────────────────────────────
+function drawLamp(x,y,col){
+  cx.strokeStyle='#334455';cx.lineWidth=1.5;
+  cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,y-4);cx.stroke();
+  rr(x-28,y-4,56,10,3,'#0a1a25','#1a3040',1);
+  cx.fillStyle=col||'#a0e8ff';cx.fillRect(x-24,y+5,48,4);
+  const grd=cx.createRadialGradient(x,y+20,2,x,y+20,70);
+  grd.addColorStop(0,'rgba(64,200,255,0.18)');grd.addColorStop(1,'rgba(64,200,255,0)');
+  cx.fillStyle=grd;cx.beginPath();cx.ellipse(x,y+20,70,40,0,0,Math.PI*2);cx.fill();
+}
+
+function drawMonitor(x,y,col){
+  // desk legs
+  cx.fillStyle='#506070';cx.fillRect(x+6,y+DH-2,4,14);cx.fillRect(x+DW-10,y+DH-2,4,14);
+  cx.fillRect(x+6,y+DH+8,DW-12,3);
+  // desk surface
+  rr(x,y,DW,DH-4,5,'#d8e8f0','#b0c8d8',1);
+  cx.fillStyle=col||'#2080a0';cx.fillRect(x+4,y+DH-10,DW-8,4);
+  // monitor screen
+  rr(x+18,y+6,DW-36,DH-28,4,'#030e18','#0a2535',1);
+  rr(x+20,y+8,DW-40,DH-32,3,'#040f1a');
+  // screen text
+  cx.fillStyle='#40e0d0';cx.font='5.5px monospace';cx.textAlign='left';
+  cx.fillText('running...',x+24,y+20);
+  cx.fillStyle='#60ff90';cx.fillText('> OK',x+24,y+30);
+  // monitor stand
+  cx.fillStyle='#708090';cx.fillRect(x+DW/2-4,y+DH-6,8,6);cx.fillRect(x+DW/2-10,y+DH-2,20,3);
+  // keyboard
+  rr(x+10,y+DH-22,DW-20,10,2,'#c8d8e0','#a0b8c8',1);
+  for(let ki=0;ki<5;ki++) rr(x+13+ki*17,y+DH-20,14,6,1,'#b8c8d0');
+  rr(x+DW-16,y+DH-22,10,8,3,'#c8d8e0','#a0b8c8',1);
+}
+
+function drawChair(x,y,col){
+  cx.fillStyle='#334455';
+  cx.fillRect(x-16,y+30,32,3);cx.fillRect(x-3,y+20,6,12);
+  [[-14,33],[14,33],[-10,30],[10,30]].forEach(([ox,oy])=>{
+    cx.beginPath();cx.arc(x+ox,y+oy,3,0,Math.PI*2);cx.fillStyle='#223344';cx.fill();
+  });
+  cx.fillStyle='#445566';cx.fillRect(x-3,y+10,6,20);
+  rr(x-18,y,36,12,4,col||'#2080a0','#1060808',1.5);
+  rr(x-14,y-30,28,32,4,col||'#2080a0','#106080',1.5);
+  cx.fillStyle='#334455';cx.fillRect(x-20,y-10,4,16);cx.fillRect(x+16,y-10,4,16);
+  cx.fillStyle='#223344';rr(x-21,y-10,6,5,2,'#223344');rr(x+15,y-10,6,5,2,'#223344');
+}
+
+function drawCoffeeMachine(x,y){
+  rr(x,y,85,105,8,'#0a1a25','#1a3040',2);
+  rr(x+8,y+8,69,42,4,'#040d18');
+  cx.fillStyle='#40e0d0';cx.font='bold 7px monospace';cx.textAlign='left';cx.fillText('READY',x+14,y+24);
+  const t=Date.now()/800;
+  cx.fillStyle=`rgba(64,224,208,${0.4+Math.sin(t)*0.3})`;cx.font='6px monospace';cx.fillText('94°C',x+14,y+38);
+  rr(x+12,y+56,62,18,10,'#e74c3c','#c0392b',2);
+  cx.fillStyle='white';cx.font='bold 9px Nunito,sans-serif';cx.textAlign='center';cx.fillText('BREW',x+43,y+69);
+  cx.fillStyle='#445566';rr(x+28,y+80,30,14,4,'#334455','#223344',1);rr(x+18,y+96,50,9,3,'#7a5a30');
+  const st=Date.now()/400;
+  cx.strokeStyle=`rgba(64,224,255,${0.3+Math.sin(st)*0.2})`;cx.lineWidth=1.5;
+  cx.beginPath();cx.moveTo(x+43,y+94);cx.bezierCurveTo(x+47+Math.sin(st)*4,y+82,x+39+Math.sin(st+1)*4,y+70,x+43,y+58);cx.stroke();
+  cx.fillStyle='#7090b0';cx.font='bold 10px Nunito,sans-serif';cx.textAlign='center';cx.fillText('Coffee',x+43,y+118);
+}
+
+function drawServerRack(x,y){
+  rr(x,y,110,180,6,'#0a1a25','#1a3040',2);
+  for(let i=0;i<7;i++){
+    rr(x+8,y+10+i*24,94,18,3,'#0d2035','#1a3a55',1);
+    const t=Date.now()/600+i;
+    cx.fillStyle=i%3===0?`rgba(64,224,208,${0.6+Math.sin(t)*0.4})`:`rgba(64,255,100,${0.5+Math.sin(t+1)*0.4})`;
+    cx.beginPath();cx.arc(x+90,y+19+i*24,4,0,Math.PI*2);cx.fill();
+    cx.fillStyle='#2a5070';cx.font='5px monospace';cx.textAlign='left';
+    const tasks=['NEWS','TECH','PORT','RISK','MACRO','REG','SENT'];
+    cx.fillText(tasks[i]||'---',x+14,y+22+i*24);
+    const pct=Math.floor(60+Math.sin(Date.now()/2000+i)*30);
+    cx.fillStyle='#0a2535';cx.fillRect(x+40,y+14+i*24,40,6);
+    cx.fillStyle='#20a0c0';cx.fillRect(x+40,y+14+i*24,40*pct/100,6);
+  }
+  cx.fillStyle='#5090b0';cx.font='bold 9px Nunito,sans-serif';cx.textAlign='center';cx.fillText('AI SERVER',x+55,y+192);
+}
+
+function drawSofaArea(x,y){
+  rr(x-5,y+15,195,120,8,'#0a2030','#162a40',1.5);
+  rr(x,y+20,185,60,10,'#1a4060','#0a2840',2);
+  rr(x,y,185,30,10,'#204870','#1a3860',2);
+  rr(x-14,y,24,80,8,'#204870','#1a3860',2);rr(x+175,y,24,80,8,'#204870','#1a3860',2);
+  rr(x+8,y+4,52,22,6,'#2a5880','#1a3870',1);rr(x+67,y+4,52,22,6,'#2a5880','#1a3870',1);rr(x+126,y+4,52,22,6,'#2a5880','#1a3870',1);
+  rr(x+28,y+90,130,38,6,'#040d18','#0a1a28',2);
+  rr(x+38,y+88,28,14,3,'#0a1e30','#0d2540',1);
+  cx.fillStyle='#40e0d0';cx.font='bold 7px monospace';cx.textAlign='left';cx.fillText('AI',x+44,y+98);
+  cx.fillStyle='#c0392b';cx.beginPath();cx.arc(x+118,y+96,9,0,Math.PI*2);cx.fill();
+  cx.fillStyle='white';cx.font='13px sans-serif';cx.textAlign='center';cx.fillText('☕',x+118,y+100);
+  cx.fillStyle='#5090b0';cx.font='bold 10px Nunito,sans-serif';cx.fillText('Break Area',x+93,y+148);
+}
+
+function drawPlant(x,y){
+  rr(x-10,y,20,18,3,'#5a4020');
+  [[-8,-22,11,16,Math.PI/5],[-16,-15,9,13,-Math.PI/5],[4,-16,10,15,Math.PI/4],[0,-28,8,12,0]].forEach(([lx,ly,rx,ry,a])=>{
+    cx.fillStyle='#156040';cx.beginPath();cx.ellipse(x+lx,y+ly,rx,ry,a,0,Math.PI*2);cx.fill();
+  });
+  cx.fillStyle='#20a060';cx.beginPath();cx.ellipse(x,y-20,7,11,0,0,Math.PI*2);cx.fill();
+}
+
+// ─── SCENE ────────────────────────────────────────────
+function drawScene(){
+  // floor - dark teal instead of beige
+  cx.fillStyle='#0b1e2a';cx.fillRect(0,0,640,H);
+  cx.strokeStyle='#0d2535';cx.lineWidth=0.8;
+  for(let y=0;y<H;y+=28){cx.beginPath();cx.moveTo(0,y);cx.lineTo(640,y);cx.stroke();}
+  for(let x=0;x<640;x+=80){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke();}
+  cx.fillStyle='#0d2030';cx.fillRect(0,0,640,8);cx.fillStyle='#0a1828';cx.fillRect(0,6,640,3);
+
+  // right zone - server room
+  cx.fillStyle='#060e18';cx.fillRect(640,0,320,H);
+  cx.fillStyle='#04090e';cx.fillRect(640,0,3,H);
+  for(let tx=643;tx<960;tx+=38){for(let ty=0;ty<H;ty+=38){
+    cx.fillStyle=(Math.floor((tx-643)/38)+Math.floor(ty/38))%2===0?'#071018':'#060d16';
+    cx.fillRect(tx,ty,38,38);
+  }}
+  // blinking title
+  const t2=Date.now()/1200;const alpha=0.7+Math.sin(t2)*0.3;
+  cx.fillStyle=`rgba(64,224,208,${alpha})`;cx.font='bold 11px Nunito,sans-serif';cx.textAlign='left';
+  cx.fillText('✦ SERVER ROOM ✦',652,22);
+
+  drawLamp(110,18,'#80e8ff');drawLamp(295,18,'#80e8ff');drawLamp(490,18,'#80e8ff');drawLamp(800,18,'#40e0d0');
+  drawCoffeeMachine(652,40);
+  drawServerRack(820,45);
+  drawSofaArea(645,330);
+  drawPlant(596,370);drawPlant(600,470);
+}
+
+// ─── CHARACTERS ───────────────────────────────────────
+const CHAIR_COLS=['#2080a0','#a02020','#20a040','#a06020','#8020a0','#a02080','#206080','#208060'];
+
+function drawChar(x,y,skin,shirt,hair,female,wf,dir,name,bubble,ci){
+  if(ci!==undefined) drawChair(x,y+18,CHAIR_COLS[ci%8]);
+  cx.save();
+  if(dir==='left'){cx.translate(x*2,0);cx.scale(-1,1);}
+  // hair
+  cx.fillStyle=hair;
+  if(female){cx.fillRect(x-6,y-26,12,10);cx.fillRect(x-8,y-22,4,14);cx.fillRect(x+4,y-22,4,14);}
+  else{cx.fillRect(x-5,y-25,10,8);}
+  // face
+  cx.fillStyle=skin;cx.fillRect(x-5,y-18,10,11);
+  cx.fillStyle='#1a0a00';cx.fillRect(x-3,y-15,2,2);cx.fillRect(x+1,y-15,2,2);
+  if(female){
+    cx.fillStyle='rgba(255,150,150,0.5)';cx.fillRect(x-5,y-13,3,2);cx.fillRect(x+2,y-13,3,2);
+  }
+  cx.fillStyle='#c04060';cx.fillRect(x-1,y-10,3,1);
+  // body
+  cx.fillStyle=shirt;cx.fillRect(x-6,y-7,12,12);
+  if(female){cx.beginPath();cx.moveTo(x-6,y+5);cx.lineTo(x-9,y+18);cx.lineTo(x+9,y+18);cx.lineTo(x+6,y+5);cx.closePath();cx.fill();}
+  // arms
+  cx.fillStyle=skin;const arm=wf%2===0?-1:1;
+  cx.fillRect(x-9,y-7+arm,3,9);cx.fillRect(x+6,y-7-arm,3,9);
+  // legs
+  if(female){
+    cx.fillStyle='#f0c0a0';const lg=wf%2===0?2:0;
+    cx.fillRect(x-4,y+18,4,6+lg);cx.fillRect(x+0,y+18,4,6+(2-lg));
+    cx.fillStyle='#a02030';cx.fillRect(x-5,y+23,4,3);cx.fillRect(x+1,y+23,4,3);
+  }else{
+    cx.fillStyle='#2a2a3a';const lg=wf%2===0?2:0;
+    cx.fillRect(x-4,y+5,4,11+lg);cx.fillRect(x+0,y+5,4,11+(2-lg));
+    cx.fillStyle='#1a1a28';cx.fillRect(x-5,y+15,4,3);cx.fillRect(x+1,y+15,4,3);
+  }
+  cx.restore();
+  // name shadow + text
+  cx.fillStyle='rgba(0,0,0,0.6)';cx.font='bold 10px Nunito,sans-serif';cx.textAlign='center';cx.fillText(name,x+1,y+34);
+  cx.fillStyle='#a0e8f0';cx.fillText(name,x,y+33);
+  // speech bubble
+  if(bubble){
+    cx.font='bold 9px Nunito,sans-serif';
+    const bw=cx.measureText(bubble).width+16;const bx=x-bw/2,by=y-50;
+    rr(bx,by,bw,17,5,'#d0f8f8','#40e0d0',1.5);
+    cx.fillStyle='#0a3040';cx.textAlign='center';cx.fillText(bubble,x,by+12);
+    cx.beginPath();cx.moveTo(x-4,by+17);cx.lineTo(x,by+24);cx.lineTo(x+4,by+17);
+    cx.fillStyle='#d0f8f8';cx.fill();cx.strokeStyle='#40e0d0';cx.lineWidth=1;cx.stroke();
+  }
+}
+
+// ─── ANIMATION ────────────────────────────────────────
+const BREAK_SPOTS=[
+  {x:695,y:180},{x:730,y:390},{x:760,y:440},{x:710,y:140},
+  {x:820,y:300},{x:870,y:190},{x:910,y:380},{x:860,y:460}
+];
+
+const agentSt=AGENTS.map((a,i)=>({
+  ...a,
+  deskX:DESK_POS[i].x+55,deskY:DESK_POS[i].y+75,
+  x:DESK_POS[i].x+55,y:DESK_POS[i].y+75,
+  tx:DESK_POS[i].x+55,ty:DESK_POS[i].y+75,
+  wf:Math.floor(Math.random()*4),dir:'right',
+  walkTimer:Math.floor(Math.random()*150),
+  walkDelay:160+i*45,breakMode:false,breakTimer:0,ci:i,
+}));
+
+let tick=0;
+function animate(){
+  cx.clearRect(0,0,W,H);
+  drawScene();
+  DESK_POS.forEach((d,i)=>drawMonitor(d.x,d.y,AGENTS[i].shirt));
+  tick++;
+  agentSt.forEach((a,i)=>{
+    a.walkTimer++;
+    if(a.state==='idle'||a.breakMode){
+      const dx=a.tx-a.x,dy=a.ty-a.y,dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist>2){
+        a.x+=dx/dist*1.5;a.y+=dy/dist*1.5;
+        a.dir=dx>0?'right':'left';
+        if(tick%6===0)a.wf++;
+      }else{
+        a.wf=0;
+        if(a.breakMode){
+          a.breakTimer++;
+          if(a.breakTimer>140){a.breakMode=false;a.breakTimer=0;a.tx=a.deskX;a.ty=a.deskY;}
+        }
+      }
+      if(a.walkTimer>a.walkDelay&&!a.breakMode){
+        const s=BREAK_SPOTS[Math.floor(Math.random()*BREAK_SPOTS.length)];
+        a.tx=s.x;a.ty=s.y;a.walkDelay=120+Math.random()*160;a.walkTimer=0;
+      }
+    }else{
+      if(a.walkTimer>280+i*55&&!a.breakMode){
+        a.breakMode=true;a.breakTimer=0;
+        const s=BREAK_SPOTS[i%BREAK_SPOTS.length];
+        a.tx=s.x;a.ty=s.y;a.walkTimer=0;
+      }else if(!a.breakMode){a.x=a.deskX;a.y=a.deskY;a.wf=0;}
+    }
+  });
+  [...agentSt].sort((a,b)=>a.y-b.y).forEach(a=>{
+    const atDesk=!a.breakMode&&a.state!=='idle'&&Math.abs(a.x-a.deskX)<5;
+    const bubble=atDesk&&a.state==='working'?a.task:a.breakMode?'☕ break':null;
+    drawChar(a.x,a.y,a.skin,a.shirt,a.hair,a.female,a.wf,a.dir,a.name,bubble,atDesk?a.ci:undefined);
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+
+// ─── SCHEDULED TOASTS ────────────────────────────────
+setTimeout(()=>showToast('✅ 뉴스봇: SEC 회의록 수집 완료 (12건)','done'),3000);
+setTimeout(()=>showToast('⚠️ 리스크봇: VIX 급등 감지!','warn'),9000);
+setTimeout(()=>showToast('✅ 차트봇: BTC 상승 신호 감지 (RSI 62)','done'),16000);
+setTimeout(()=>showToast('🚨 뉴스봇: 전쟁 뉴스 — 유가 영향 높음','alert'),24000);
+setTimeout(()=>showToast('✅ 심리봇: 공포/탐욕 지수 업데이트','done'),32000);
+
+// ─── CHAT ─────────────────────────────────────────────
+const AGENT_SYSTEMS={
+  '뉴스봇': '당신은 글로벌 시장 뉴스 전문 AI입니다. 전쟁, SEC, FOMC, 지정학 리스크 등 주식·암호화폐에 영향을 주는 최신 뉴스를 분석합니다. 한국어로 간결하게 답변하세요.',
+  '차트봇': '당신은 기술적 분석 전문 AI입니다. RSI, MACD, 볼린저 밴드, 캔들 패턴을 분석합니다. 한국어로 간결하게 답변하세요.',
+  '포트봇': '당신은 포트폴리오 관리 전문 AI입니다. 자산 배분, 리밸런싱, 수익률 최적화를 담당합니다. 한국어로 간결하게 답변하세요.',
+  '리스크봇': '당신은 리스크 평가 전문 AI입니다. VIX, 베타계수, 변동성, 하락 리스크를 분석합니다. 한국어로 간결하게 답변하세요.',
+  '매크로봇': '당신은 거시경제 분석 전문 AI입니다. CPI, 금리, GDP, 연준 정책을 분석합니다. 한국어로 간결하게 답변하세요.',
+  '규제봇': '당신은 규제·정책 모니터링 전문 AI입니다. SEC, CFTC, 각국 암호화폐 규제를 추적합니다. 한국어로 간결하게 답변하세요.',
+  '심리봇': '당신은 시장 심리 분석 전문 AI입니다. 공포/탐욕 지수, 소셜 감성, 투자자 심리를 분석합니다. 한국어로 간결하게 답변하세요.',
+  '리포트봇': '당신은 종합 투자 보고서 작성 전문 AI입니다. 모든 에이전트의 분석을 통합하여 요약합니다. 한국어로 간결하게 답변하세요.',
+  '전체': '당신은 투자 AI 본부의 종합 어시스턴트입니다. 주식, 암호화폐, 시장 분석에 대해 한국어로 간결하게 답변하세요.',
+};
+
+function addMsg(text,type){
+  const msgs=document.getElementById('chat-msgs');
+  const div=document.createElement('div');div.className='chat-msg-'+type;div.textContent=text;
+  msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;
+}
+
+async function sendChat(){
+  const input=document.getElementById('chat-input');
+  const msg=input.value.trim();if(!msg)return;
+  input.value='';
+  addMsg(msg,'user');
+  addMsg('분석 중...','sys');
+  const sys=AGENT_SYSTEMS[activeChip]||AGENT_SYSTEMS['전체'];
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',max_tokens:600,
+        system:sys,
+        messages:[{role:'user',content:msg}]
+      })
+    });
+    const data=await resp.json();
+    const answer=data.content?.[0]?.text||'죄송합니다, 응답을 받지 못했습니다.';
+    const msgs=document.getElementById('chat-msgs');
+    const last=msgs.lastChild;if(last&&last.textContent==='분석 중...')msgs.removeChild(last);
+    addMsg(answer,'bot');
+  }catch(e){
+    const msgs=document.getElementById('chat-msgs');
+    const last=msgs.lastChild;if(last&&last.textContent==='분석 중...')msgs.removeChild(last);
+    addMsg('위의 리포트 버튼을 클릭해 각 에이전트 결과를 확인하세요!','bot');
+  }
+}
+</script>
+</body>
+</html>
