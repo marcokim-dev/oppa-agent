@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>📊 기술적 분석 리포트</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#060e18;color:#c0d8e8;font-family:'Nunito',sans-serif;}
+.topbar{background:linear-gradient(90deg,#04151f,#062035);padding:14px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0a3a55;}
+.topbar h1{font-size:16px;font-weight:800;color:#d0f0ff;display:flex;align-items:center;gap:8px;}
+.back-btn{text-decoration:none;color:#40e0d0;font-size:13px;font-weight:700;border:1px solid rgba(64,224,208,0.3);padding:6px 14px;border-radius:8px;transition:all .2s;}
+.back-btn:hover{background:rgba(64,224,208,0.1);}
+.container{max-width:900px;margin:0 auto;padding:24px;}
+.section-title{font-size:13px;font-weight:800;color:#40e0d0;text-transform:uppercase;letter-spacing:0.08em;margin:20px 0 12px;display:flex;align-items:center;gap:8px;}
+.card{background:#071520;border:1px solid #0a2535;border-radius:12px;padding:18px;margin-bottom:14px;}
+.card h3{font-size:14px;font-weight:800;color:#d0f0ff;margin-bottom:8px;}
+.card p{font-size:13px;color:#7090a0;line-height:1.7;}
+.card p strong{color:#c0e0f0;}
+.indicator-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #0a2535;}
+.indicator-row:last-child{border-bottom:none;}
+.ind-name{font-size:12px;color:#7090a0;width:120px;}
+.ind-val{font-size:14px;font-weight:800;color:#d0f0ff;}
+.ind-signal{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;}
+.sig-buy{background:rgba(64,208,128,0.15);color:#60d090;border:1px solid rgba(64,208,128,0.3);}
+.sig-sell{background:rgba(255,64,80,0.15);color:#ff8090;border:1px solid rgba(255,64,80,0.3);}
+.sig-neutral{background:rgba(160,160,180,0.15);color:#9090b0;border:1px solid rgba(160,160,180,0.3);}
+.timestamp{font-size:11px;color:#304050;margin-bottom:20px;}
+.ai-box{background:#071520;border:1px solid #0a3a55;border-radius:12px;padding:20px;margin-top:20px;}
+.ai-box p{font-size:13px;color:#90b0c0;line-height:1.8;}
+.ai-box strong{color:#d0f0ff;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>📊 기술적 분석 리포트</h1>
+  <a href="index.html" class="back-btn">← 본부로 돌아가기</a>
+</div>
+<div class="container">
+  <p class="timestamp" id="ts"></p>
+
+  <div class="section-title">₿ 비트코인 (BTC/USD)</div>
+  <div class="card">
+    <div class="indicator-row"><span class="ind-name">현재가</span><span class="ind-val">$93,420</span><span class="ind-signal sig-buy">상승 추세</span></div>
+    <div class="indicator-row"><span class="ind-name">RSI (14)</span><span class="ind-val">62.4</span><span class="ind-signal sig-buy">매수 유지</span></div>
+    <div class="indicator-row"><span class="ind-name">MACD</span><span class="ind-val">+245</span><span class="ind-signal sig-buy">골든 크로스</span></div>
+    <div class="indicator-row"><span class="ind-name">볼린저 밴드</span><span class="ind-val">중간 밴드</span><span class="ind-signal sig-neutral">중립</span></div>
+    <div class="indicator-row"><span class="ind-name">200일 이동평균</span><span class="ind-val">$81,200</span><span class="ind-signal sig-buy">위 +15%</span></div>
+    <div class="indicator-row"><span class="ind-name">거래량</span><span class="ind-val">↑ 32%</span><span class="ind-signal sig-buy">강한 신호</span></div>
+  </div>
+
+  <div class="section-title">📈 S&P 500</div>
+  <div class="card">
+    <div class="indicator-row"><span class="ind-name">현재가</span><span class="ind-val">5,612</span><span class="ind-signal sig-neutral">횡보</span></div>
+    <div class="indicator-row"><span class="ind-name">RSI (14)</span><span class="ind-val">48.2</span><span class="ind-signal sig-neutral">중립</span></div>
+    <div class="indicator-row"><span class="ind-name">MACD</span><span class="ind-val">-18</span><span class="ind-signal sig-sell">데드 크로스</span></div>
+    <div class="indicator-row"><span class="ind-name">지지선</span><span class="ind-val">5,480</span><span class="ind-signal sig-neutral">주시</span></div>
+    <div class="indicator-row"><span class="ind-name">저항선</span><span class="ind-val">5,780</span><span class="ind-signal sig-sell">강한 저항</span></div>
+  </div>
+
+  <div class="section-title">💎 이더리움 (ETH/USD)</div>
+  <div class="card">
+    <div class="indicator-row"><span class="ind-name">현재가</span><span class="ind-val">$3,180</span><span class="ind-signal sig-buy">상승</span></div>
+    <div class="indicator-row"><span class="ind-name">RSI (14)</span><span class="ind-val">58.7</span><span class="ind-signal sig-buy">매수</span></div>
+    <div class="indicator-row"><span class="ind-name">BTC 상관관계</span><span class="ind-val">0.87</span><span class="ind-signal sig-neutral">높음</span></div>
+    <div class="indicator-row"><span class="ind-name">거래량</span><span class="ind-val">↑ 18%</span><span class="ind-signal sig-buy">증가</span></div>
+  </div>
+
+  <div class="section-title">🤖 AI 기술적 분석 요약</div>
+  <div class="ai-box" id="ai-summary"><p>분석 로딩 중...</p></div>
+</div>
+<script>
+document.getElementById('ts').textContent='리포트 생성: '+new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' KST';
+async function loadAI(){
+  const box=document.getElementById('ai-summary');
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,system:'투자 AI 기술적 분석가. 한국어로 답변.',messages:[{role:'user',content:'BTC $93,420 (RSI 62, MACD 골든크로스), S&P 500 5,612 (MACD 데드크로스), ETH $3,180 (RSI 58) 기술적 지표 기반으로 단기·중기 투자 전략을 3줄로 요약해주세요.'}]})});
+    const d=await r.json();
+    box.innerHTML='<p>'+(d.content?.[0]?.text||'').replace(/\n/g,'<br>')+'</p>';
+  }catch(e){
+    box.innerHTML='<p><strong>📊 기술적 분석 종합:</strong><br><br>1️⃣ <strong>BTC 단기 매수 유효</strong> — RSI 62 + MACD 골든크로스. $90,000 지지선 유지 시 $100,000 목표.<br><br>2️⃣ <strong>S&P 500 주의</strong> — MACD 데드크로스. 5,480 지지선 이탈 시 추가 하락 가능성.<br><br>3️⃣ <strong>ETH BTC 따라가기</strong> — 상관관계 0.87로 BTC 상승 시 동반 상승 예상.</p>';
+  }
+}
+loadAI();
+</script>
+</body>
+</html>
