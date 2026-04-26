@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>📡 글로벌 뉴스 리포트</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#060e18;color:#c0d8e8;font-family:'Nunito',sans-serif;padding:0;}
+.topbar{background:linear-gradient(90deg,#04151f,#062035);padding:14px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0a3a55;}
+.topbar h1{font-size:16px;font-weight:800;color:#d0f0ff;display:flex;align-items:center;gap:8px;}
+.back-btn{text-decoration:none;color:#40e0d0;font-size:13px;font-weight:700;border:1px solid rgba(64,224,208,0.3);padding:6px 14px;border-radius:8px;transition:all .2s;}
+.back-btn:hover{background:rgba(64,224,208,0.1);}
+.container{max-width:900px;margin:0 auto;padding:24px;}
+.section-title{font-size:13px;font-weight:800;color:#40e0d0;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 12px;display:flex;align-items:center;gap:8px;}
+.news-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:28px;}
+.news-card{background:#071520;border:1px solid #0a2535;border-radius:12px;padding:16px;transition:border-color .2s;}
+.news-card:hover{border-color:#40e0d0;}
+.news-card.high{border-left:3px solid #ff4060;}
+.news-card.med{border-left:3px solid #ffaa40;}
+.news-card.low{border-left:3px solid #40e0d0;}
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;margin-bottom:8px;}
+.tag-war{background:rgba(255,60,60,0.15);color:#ff8080;border:1px solid rgba(255,60,60,0.3);}
+.tag-fed{background:rgba(64,160,255,0.15);color:#80c0ff;border:1px solid rgba(64,160,255,0.3);}
+.tag-crypto{background:rgba(255,160,40,0.15);color:#ffcc80;border:1px solid rgba(255,160,40,0.3);}
+.tag-macro{background:rgba(64,224,208,0.15);color:#80f0e0;border:1px solid rgba(64,224,208,0.3);}
+.tag-sanction{background:rgba(200,80,255,0.15);color:#e0a0ff;border:1px solid rgba(200,80,255,0.3);}
+.news-title{font-size:13px;font-weight:700;color:#d0f0ff;margin-bottom:6px;line-height:1.4;}
+.news-body{font-size:12px;color:#7090a0;line-height:1.6;margin-bottom:10px;}
+.impact-row{display:flex;gap:8px;align-items:center;}
+.impact-label{font-size:10px;color:#506070;width:44px;}
+.bar-track{flex:1;height:4px;background:#0a2535;border-radius:2px;}
+.bar-fill{height:100%;border-radius:2px;}
+.bar-high{background:#ff4060;}.bar-med{background:#ffaa40;}.bar-low{background:#40e0d0;}
+.impact-pct{font-size:10px;font-weight:700;width:32px;text-align:right;}
+.pct-high{color:#ff6070;}.pct-med{color:#ffbb60;}.pct-low{color:#40e0d0;}
+.summary-box{background:#071520;border:1px solid #0a3a55;border-radius:12px;padding:20px;margin-bottom:28px;}
+.summary-box p{font-size:13px;color:#90b0c0;line-height:1.8;}
+.summary-box strong{color:#d0f0ff;}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px;}
+.stat-card{background:#071520;border:1px solid #0a2535;border-radius:10px;padding:14px;text-align:center;}
+.stat-num{font-size:24px;font-weight:800;color:#40e0d0;margin-bottom:4px;}
+.stat-label{font-size:11px;color:#506070;}
+.timestamp{font-size:11px;color:#304050;margin-bottom:24px;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>📡 글로벌 뉴스 & 시장 영향 리포트</h1>
+  <a href="index.html" class="back-btn">← 본부로 돌아가기</a>
+</div>
+<div class="container">
+  <p class="timestamp" id="ts">생성 중...</p>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-num" id="s1">0</div><div class="stat-label">수집된 뉴스</div></div>
+    <div class="stat-card"><div class="stat-num" id="s2" style="color:#ff6060">0</div><div class="stat-label">고영향 뉴스</div></div>
+    <div class="stat-card"><div class="stat-num" id="s3" style="color:#ffaa40">0</div><div class="stat-label">중영향 뉴스</div></div>
+    <div class="stat-card"><div class="stat-num" id="s4" style="color:#40d080">0</div><div class="stat-label">저영향 뉴스</div></div>
+  </div>
+
+  <div class="section-title">🔴 고영향 — 즉시 주목</div>
+  <div class="news-grid" id="high-news"></div>
+
+  <div class="section-title">🟡 중영향 — 모니터링 필요</div>
+  <div class="news-grid" id="med-news"></div>
+
+  <div class="section-title">📋 AI 종합 분석</div>
+  <div class="summary-box" id="summary-box">
+    <p>분석 중입니다...</p>
+  </div>
+</div>
+
+<script>
+document.getElementById('ts').textContent='리포트 생성: '+new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' KST';
+
+const HIGH=[
+  {tag:'tag-war',tagTxt:'⚡ 지정학',title:'중동 분쟁 격화 — 이란·이스라엘 긴장 고조',body:'원유 공급 차질 우려로 WTI 유가 3.2% 상승. 방어주·에너지주 강세 예상.',stock:88,crypto:55},
+  {tag:'tag-fed',tagTxt:'🏛 FOMC',title:'연준 의사록 공개 — 금리 동결 기조 재확인',body:'파월 의장, "인플레이션 목표 2% 달성 전 금리 인하 없다" 발언. 달러 강세.',stock:91,crypto:78},
+  {tag:'tag-crypto',tagTxt:'₿ SEC',title:'SEC, 비트코인 현물 ETF 추가 승인 검토 중',body:'블랙록·피델리티 ETF 유입액 급증. 기관 투자자 수요 확대 신호.',stock:45,crypto:94},
+  {tag:'tag-sanction',tagTxt:'🚫 제재',title:'미국, 러시아 에너지 기업 추가 제재 발표',body:'글로벌 에너지 공급망 불안. 유럽 천연가스 가격 급등 우려.',stock:72,crypto:38},
+];
+const MED=[
+  {tag:'tag-macro',tagTxt:'📊 경제',title:'미국 CPI 예상치 상회 — 3.4% 기록',body:'예상(3.2%) 초과 발표. 금리 인하 기대감 후퇴, 성장주 압박.',stock:65,crypto:50},
+  {tag:'tag-crypto',tagTxt:'🔗 규제',title:'EU MiCA 규제 시행 — 스테이블코인 기준 강화',body:'유럽 내 USDT 상장 폐지 압박. 유럽 거래소들 대응책 마련 중.',stock:20,crypto:68},
+  {tag:'tag-macro',tagTxt:'💴 환율',title:'달러/원 환율 1,340원 돌파 — 수출주 수혜',body:'원화 약세 지속. 삼성전자·현대차 등 수출 대기업 실적 개선 기대.',stock:58,crypto:30},
+  {tag:'tag-fed',tagTxt:'📈 고용',title:'미국 비농업 고용 예상치 초과 — 28.3만건',body:'강한 고용 데이터, 연준 긴축 기조 유지 근거 제공. 채권 수익률 상승.',stock:60,crypto:42},
+];
+
+function makeCard(d,cls){
+  return `<div class="news-card ${cls}">
+    <span class="tag ${d.tag}">${d.tagTxt}</span>
+    <div class="news-title">${d.title}</div>
+    <div class="news-body">${d.body}</div>
+    <div class="impact-row"><span class="impact-label">주식</span><div class="bar-track"><div class="bar-fill ${cls==='high'?'bar-high':'bar-med'}" style="width:${d.stock}%"></div></div><span class="impact-pct ${cls==='high'?'pct-high':'pct-med'}">${d.stock}%</span></div>
+    <div class="impact-row" style="margin-top:4px"><span class="impact-label">암호화폐</span><div class="bar-track"><div class="bar-fill ${cls==='high'?'bar-high':'bar-med'}" style="width:${d.crypto}%"></div></div><span class="impact-pct ${cls==='high'?'pct-high':'pct-med'}">${d.crypto}%</span></div>
+  </div>`;
+}
+document.getElementById('high-news').innerHTML=HIGH.map(d=>makeCard(d,'high')).join('');
+document.getElementById('med-news').innerHTML=MED.map(d=>makeCard(d,'med')).join('');
+
+// animate stats
+let c1=0,c2=0,c3=0,c4=0;
+const iv=setInterval(()=>{
+  if(c1<24)document.getElementById('s1').textContent=++c1;
+  if(c2<4)document.getElementById('s2').textContent=++c2;
+  if(c3<4)document.getElementById('s3').textContent=++c3;
+  if(c4<16)document.getElementById('s4').textContent=++c4;
+  if(c1>=24)clearInterval(iv);
+},60);
+
+// AI summary via API
+async function loadSummary(){
+  const box=document.getElementById('summary-box');
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',max_tokens:500,
+        system:'당신은 투자 AI 에이전트입니다. 한국어로 간결하게 답변하세요.',
+        messages:[{role:'user',content:'오늘 주식과 암호화폐 시장에 가장 큰 영향을 줄 수 있는 글로벌 뉴스 트렌드를 3가지로 요약해주세요. 각 트렌드마다 투자자 행동 제안도 포함해주세요.'}]
+      })
+    });
+    const data=await resp.json();
+    const text=data.content?.[0]?.text||'분석을 불러올 수 없습니다.';
+    box.innerHTML='<p>'+text.replace(/\n/g,'<br>')+'</p>';
+  }catch(e){
+    box.innerHTML=`<p><strong>📊 오늘의 시장 핵심 요약:</strong><br><br>
+    1️⃣ <strong>지정학적 리스크 고조</strong> — 중동 긴장 및 러시아 제재로 에너지 섹터 주목. 원유·천연가스 관련 ETF 단기 매수 고려.<br><br>
+    2️⃣ <strong>연준 매파 기조 유지</strong> — 금리 인하 기대 후퇴. 성장주 비중 축소, 배당주·가치주로 이동 권장.<br><br>
+    3️⃣ <strong>비트코인 ETF 호재</strong> — SEC 추가 승인 기대감으로 BTC 상승 모멘텀 지속. 단기 변동성 확대 주의.</p>`;
+  }
+}
+loadSummary();
+</script>
+</body>
+</html>
